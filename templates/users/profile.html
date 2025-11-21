@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+
+        <!-- Боковая панель -->
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; height: fit-content;">
+            <h2 style="margin-top: 0;">Мой профиль</h2>
+
+            <div style="margin-bottom: 20px;">
+                <p><strong>Имя пользователя:</strong> {{ user.username }}</p>
+                {% if user.profile.school %}
+                    <p><strong>Школа:</strong> {{ user.profile.school }}</p>
+                {% endif %}
+                {% if user.profile.graduation_year %}
+                    <p><strong>Год выпуска:</strong> {{ user.profile.graduation_year }}</p>
+                {% endif %}
+                {% if user.profile.bio %}
+                    <p><strong>О себе:</strong> {{ user.profile.bio }}</p>
+                {% endif %}
+                <p><strong>Профиль скрыт:</strong> {{ user.profile.is_profile_hidden|yesno:"Да,Нет" }}</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{% url 'edit_profile' %}"
+                   style="padding: 10px; background: #007bff; color: white; text-align: center; text-decoration: none; border-radius: 4px;">
+                    Редактировать профиль
+                </a>
+                <a href="{% url 'add_story' %}"
+                   style="padding: 10px; background: #28a745; color: white; text-align: center; text-decoration: none; border-radius: 4px;">
+                    + Добавить историю
+                </a>
+            </div>
+        </div>
+
+        <!-- Основной контент -->
+        <div>
+            <!-- Статистика -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; text-align: center;">
+                    <h3 style="margin: 0; color: #007bff;">{{ user_stories.count }}</h3>
+                    <p style="margin: 5px 0 0 0;">Всего историй</p>
+                </div>
+                <div style="background: #d4edda; padding: 15px; border-radius: 8px; text-align: center;">
+                    <h3 style="margin: 0; color: #28a745;">{{ published_stories.count }}</h3>
+                    <p style="margin: 5px 0 0 0;">Опубликовано</p>
+                </div>
+                <div style="background: #fff3cd; padding: 15px; border-radius: 8px; text-align: center;">
+                    <h3 style="margin: 0; color: #ffc107;">{{ pending_stories.count }}</h3>
+                    <p style="margin: 5px 0 0 0;">На модерации</p>
+                </div>
+            </div>
+
+            <!-- Опубликованные истории -->
+            <div style="margin-bottom: 30px;">
+                <h3>Опубликованные истории</h3>
+                {% if published_stories %}
+                    {% for story in published_stories %}
+                    <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px;">
+                        <h4 style="margin: 0 0 10px 0;">
+                            <a href="{% url 'story_detail' story.pk %}" style="text-decoration: none; color: #007bff;">
+                                {{ story.title }}
+                            </a>
+                        </h4>
+                        <div style="display: flex; gap: 15px; color: #666; font-size: 0.9em;">
+                            <span>❤️ {{ story.total_likes }}</span>
+                            <span>👁️ {{ story.views }}</span>
+                            <span>💬 {{ story.comments.count }}</span>
+                        </div>
+                        <p style="margin: 10px 0 0 0; color: #666;">
+                            Создано: {{ story.created_date|date:"d.m.Y" }}
+                        </p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #666; text-align: center; padding: 20px;">
+                        У вас пока нет опубликованных историй.
+                        <a href="{% url 'add_story' %}">Добавьте первую!</a>
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Истории на модерации -->
+            {% if pending_stories %}
+            <div>
+                <h3>Истории на модерации</h3>
+                {% for story in pending_stories %}
+                <div style="border: 1px solid #ffc107; background: #fff3cd; padding: 15px; margin: 10px 0; border-radius: 8px;">
+                    <h4 style="margin: 0 0 10px 0; color: #856404;">
+                        {{ story.title }}
+                    </h4>
+                    <p style="margin: 0; color: #856404;">
+                        Ожидает проверки модератором
+                    </p>
+                    <p style="margin: 10px 0 0 0; color: #666;">
+                        Создано: {{ story.created_date|date:"d.m.Y" }}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

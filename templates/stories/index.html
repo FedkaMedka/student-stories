@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Панель поиска и фильтров -->
+    <div class="card mb-3">
+        <h2 class="mb-2">🔍 Поиск и фильтры</h2>
+
+        <!-- Поиск по тексту -->
+        <form method="get" class="mb-2">
+            <input type="text" name="q" value="{{ search_query }}"
+                   placeholder="Поиск по историям, вузам, тегам..."
+                   class="form-control">
+        </form>
+
+        <div class="grid grid-4">
+            <!-- Фильтр по вузу -->
+            <div class="form-group">
+                <label>🏫 ВУЗ:</label>
+                <select name="university" onchange="this.form.submit()" class="form-control">
+                    <option value="">Все вузы</option>
+                    {% for university in universities %}
+                        <option value="{{ university.id }}"
+                                {% if selected_university == university.id|stringformat:"i" %}selected{% endif %}>
+                            {{ university.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Фильтр по тегу -->
+            <div class="form-group">
+                <label>🏷️ Тег:</label>
+                <select name="tag" onchange="this.form.submit()" class="form-control">
+                    <option value="">Все теги</option>
+                    {% for tag in tags %}
+                        <option value="{{ tag.id }}"
+                                {% if selected_tag == tag.id|stringformat:"i" %}selected{% endif %}>
+                            {{ tag.get_name_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Фильтр по году -->
+            <div class="form-group">
+                <label>📅 Год поступления:</label>
+                <select name="year" onchange="this.form.submit()" class="form-control">
+                    <option value="">Все годы</option>
+                    {% for year in years %}
+                        <option value="{{ year }}"
+                                {% if selected_year == year|stringformat:"i" %}selected{% endif %}>
+                            {{ year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Сброс фильтров -->
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <a href="{% url 'home' %}" class="btn btn-secondary" style="display: block; text-align: center;">
+                    🗑️ Сбросить
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Заголовок -->
+    <h2 class="mb-3">
+        {% if search_query or selected_university or selected_tag or selected_year %}
+            📊 Найдено историй: {{ stories|length }}
+        {% else %}
+            📖 Последние истории
+        {% endif %}
+    </h2>
+
+    <!-- Список историй -->
+    {% if stories %}
+        {% for story in stories %}
+        <div class="card fade-in">
+            <h3 style="margin-top: 0;">
+                <a href="{% url 'story_detail' story.pk %}" style="text-decoration: none; color: #333;">
+                    {{ story.title }}
+                </a>
+            </h3>
+
+            <div class="grid grid-4 mb-2">
+                <div><strong>🏫 ВУЗ:</strong> {{ story.university }}</div>
+                <div><strong>🎓 Форма:</strong> {{ story.get_study_form_display }}</div>
+                <div><strong>📅 Год:</strong> {{ story.admission_year }}</div>
+                <div><strong>❤️ Лайков:</strong> {{ story.total_likes }}</div>
+            </div>
+
+            {% if story.tags.all %}
+            <div class="mb-2">
+                {% for tag in story.tags.all %}
+                    <span class="tag tag-primary">{{ tag.get_name_display }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <p class="mb-2">{{ story.text|truncatewords:50 }}</p>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <a href="{% url 'story_detail' story.pk %}" class="btn">
+                    Читать полностью →
+                </a>
+                {% if not story.author.profile.is_profile_hidden %}
+                    <span style="color: #666;">
+                        👤 Автор: {{ story.author.username }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card text-center">
+            <h3>📭 Истории не найдены</h3>
+            <p class="mb-2">Попробуйте изменить параметры поиска</p>
+            <a href="{% url 'add_story' %}" class="btn btn-success">➕ Добавить первую историю</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selects = document.querySelectorAll('select[name="university"], select[name="tag"], select[name="year"]');
+    selects.forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+});
+</script>
+{% endblock %}

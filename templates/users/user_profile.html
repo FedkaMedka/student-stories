@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+    <div style="background: #f8f9fa; padding: 30px; border-radius: 8px; margin-bottom: 30px;">
+        <h1 style="margin: 0 0 10px 0;">{{ profile_user.username }}</h1>
+
+        <div style="display: flex; gap: 20px; color: #666;">
+            {% if not profile_user.profile.is_profile_hidden %}
+                {% if profile_user.profile.school %}
+                    <span><strong>Школа:</strong> {{ profile_user.profile.school }}</span>
+                {% endif %}
+                {% if profile_user.profile.graduation_year %}
+                    <span><strong>Выпуск:</strong> {{ profile_user.profile.graduation_year }}</span>
+                {% endif %}
+            {% else %}
+                <span>Профиль скрыт</span>
+            {% endif %}
+        </div>
+
+        {% if profile_user.profile.bio and not profile_user.profile.is_profile_hidden %}
+            <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 4px;">
+                <p style="margin: 0;"><strong>О себе:</strong> {{ profile_user.profile.bio }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <h2>Истории пользователя ({{ user_stories.count }})</h2>
+
+    {% if user_stories %}
+        {% for story in user_stories %}
+        <div style="border: 1px solid #ddd; padding: 20px; margin: 15px 0; border-radius: 8px;">
+            <h3 style="margin-top: 0;">
+                <a href="{% url 'story_detail' story.pk %}" style="text-decoration: none; color: #007bff;">
+                    {{ story.title }}
+                </a>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0;">
+                <div><strong>ВУЗ:</strong> {{ story.university }}</div>
+                <div><strong>Форма обучения:</strong> {{ story.get_study_form_display }}</div>
+                <div><strong>Год поступления:</strong> {{ story.admission_year }}</div>
+                <div><strong>❤️ Лайков:</strong> {{ story.total_likes }}</div>
+            </div>
+
+            {% if story.tags.all %}
+            <div style="margin: 10px 0;">
+                {% for tag in story.tags.all %}
+                    <span style="background: #e9ecef; padding: 4px 8px; margin: 2px; border-radius: 4px; font-size: 0.9em;">
+                        {{ tag.get_name_display }}
+                    </span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <p>{{ story.text|truncatewords:50 }}</p>
+
+            <div style="margin-top: 15px;">
+                <a href="{% url 'story_detail' story.pk %}" style="color: #007bff; text-decoration: none;">
+                    Читать полностью →
+                </a>
+                <span style="color: #666; margin-left: 15px;">
+                    {{ story.created_date|date:"d.m.Y" }}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 40px; color: #666;">
+            <h3>Пользователь еще не опубликовал историй</h3>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

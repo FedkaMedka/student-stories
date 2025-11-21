@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h2>Редактирование профиля</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="background: #d4edda; color: #155724; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin: 15px 0;">
+            <label><strong>Имя пользователя:</strong></label>
+            <input type="text" value="{{ user.username }}" style="width: 100%; padding: 8px; background: #f8f9fa; border: 1px solid #ddd;" disabled>
+            <small style="color: #666;">Имя пользователя нельзя изменить</small>
+        </div>
+
+        <div style="margin: 15px 0;">
+            <label><strong>Школа (необязательно):</strong></label>
+            <input type="text" name="school" value="{{ user.profile.school }}"
+                   placeholder="Название вашей школы"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+
+        <div style="margin: 15px 0;">
+            <label><strong>Год выпуска из школы (необязательно):</strong></label>
+            <input type="number" name="graduation_year" value="{{ user.profile.graduation_year }}"
+                   min="2000" max="2030"
+                   placeholder="2024"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+
+        <div style="margin: 15px 0;">
+            <label><strong>О себе (необязательно):</strong></label>
+            <textarea name="bio" rows="4" placeholder="Расскажите немного о себе..."
+                      style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">{{ user.profile.bio }}</textarea>
+        </div>
+
+        <div style="margin: 15px 0;">
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="is_profile_hidden" {% if user.profile.is_profile_hidden %}checked{% endif %}>
+                <strong>Скрыть мой профиль от других пользователей</strong>
+            </label>
+            <small style="color: #666;">
+                При включении этой опции ваше имя пользователя и школа не будут отображаться в историях и комментариях
+            </small>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                Сохранить изменения
+            </button>
+            <a href="{% url 'profile' %}" style="padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

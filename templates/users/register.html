@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ddd;">
+    <h2>Регистрация</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="color: green; margin: 10px 0;">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin: 10px 0;">
+            <label>Имя пользователя:</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div style="color: red;">{{ form.username.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div style="margin: 10px 0;">
+            <label>Пароль:</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <div style="color: red;">{{ form.password1.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div style="margin: 10px 0;">
+            <label>Подтверждение пароля:</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <div style="color: red;">{{ form.password2.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none;">
+            Зарегистрироваться
+        </button>
+    </form>
+
+    <p style="margin-top: 20px;">
+        Уже есть аккаунт? <a href="{% url 'login' %}">Войдите</a>
+    </p>
+</div>
+{% endblock %}
