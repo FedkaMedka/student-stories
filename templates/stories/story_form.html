@@ -4,68 +4,26 @@
 <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
     <h2>Поделитесь вашей историей поступления</h2>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div style="background: #d4edda; color: #155724; padding: 10px; margin: 10px 0; border-radius: 5px;">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
+    {% include 'partials/messages.html' %}
 
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
-        <div style="margin: 15px 0;">
-            <label><strong>{{ form.title.label }}</strong></label>
-            {{ form.title }}
-            {% if form.title.errors %}
-                <div style="color: red;">{{ form.title.errors }}</div>
-            {% endif %}
-        </div>
+        {% include 'partials/form_field.html' with field=form.title %}
 
-        <div style="margin: 15px 0;">
-            <label><strong>{{ form.text.label }}</strong></label>
-            {{ form.text }}
-            {% if form.text.errors %}
-                <div style="color: red;">{{ form.text.errors }}</div>
-            {% endif %}
-        </div>
+        {% include 'partials/form_field.html' with field=form.text %}
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-            <div style="margin: 15px 0;">
-                <label><strong>{{ form.university.label }}</strong></label>
-                {{ form.university }}
-                {% if form.university.errors %}
-                    <div style="color: red;">{{ form.university.errors }}</div>
-                {% endif %}
-            </div>
+            {% include 'partials/form_field.html' with field=form.university %}
 
-            <div style="margin: 15px 0;">
-                <label><strong>{{ form.study_form.label }}</strong></label>
-                {{ form.study_form }}
-                {% if form.study_form.errors %}
-                    <div style="color: red;">{{ form.study_form.errors }}</div>
-                {% endif %}
-            </div>
+            {% include 'partials/form_field.html' with field=form.study_form %}
         </div>
 
-        <div style="margin: 15px 0;">
-            <label><strong>{{ form.admission_year.label }}</strong></label>
-            {{ form.admission_year }}
-            {% if form.admission_year.errors %}
-                <div style="color: red;">{{ form.admission_year.errors }}</div>
-            {% endif %}
-        </div>
+        {% include 'partials/form_field.html' with field=form.admission_year %}
 
-        <div style="margin: 15px 0;">
-            <label><strong>{{ form.photo.label }}</strong></label>
-            {{ form.photo }}
-        </div>
+        {% include 'partials/form_field.html' with field=form.photo %}
 
-        <div style="margin: 15px 0;">
-            <label><strong>{{ form.document.label }}</strong></label>
-            {{ form.document }}
-        </div>
+        {% include 'partials/form_field.html' with field=form.document %}
 
         <div style="margin: 20px 0;">
             <label><strong>{{ form.tags.label }}</strong></label>

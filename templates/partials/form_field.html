@@ -1,0 +1,7 @@
+<div style="margin: 15px 0;">
+    <label><strong>{{ field.label }}</strong></label>
+    {{ field }}
+    {% if field.errors %}
+        <div style="color: red;">{{ field.errors }}</div>
+    {% endif %}
+</div>

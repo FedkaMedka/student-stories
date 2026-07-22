@@ -4,11 +4,7 @@
 <div style="max-width: 400px; margin: 50px auto; padding: 20px; border: 1px solid #ddd;">
     <h2>Регистрация</h2>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div style="color: green; margin: 10px 0;">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+    {% include 'partials/messages.html' %}
 
     <form method="post">
         {% csrf_token %}

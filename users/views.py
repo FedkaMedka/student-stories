@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from stories.models import Story
@@ -22,8 +23,8 @@ def register(request):
 
 @login_required
 def profile(request):
-    user_stories = Story.objects.filter(author=request.user).order_by('-created_date')
-    published_stories = user_stories.filter(is_published=True)
+    user_stories = Story.objects.by_author(request.user)
+    published_stories = user_stories.published()
     pending_stories = user_stories.filter(is_published=False)
 
     return render(request, 'users/profile.html', {
@@ -57,7 +58,7 @@ def edit_profile(request):
 
 def user_profile(request, username):
     user = get_object_or_404(User, username=username)
-    user_stories = Story.objects.filter(author=user, is_published=True).order_by('-created_date')
+    user_stories = Story.objects.by_author(user).published()
 
     return render(request, 'users/user_profile.html', {
         'profile_user': user,

@@ -80,12 +80,22 @@ class Tag(models.Model):
         verbose_name_plural = 'Теги'
 
 
+class StoryQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+    def by_author(self, author):
+        return self.filter(author=author)
+
+
 class Story(models.Model):
     STUDY_FORM_CHOICES = [
         ('budget', 'Бюджет'),
         ('contract', 'Контракт'),
         ('target', 'Целевое'),
     ]
+
+    objects = StoryQuerySet.as_manager()
 
     author = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Автор')
     title = models.CharField(max_length=200, verbose_name='Заголовок')
@@ -115,6 +125,18 @@ class Story(models.Model):
 
     def total_likes(self):
         return self.likes.count()
+
+    def is_liked_by(self, user):
+        if not user.is_authenticated:
+            return False
+        return self.likes.filter(id=user.id).exists()
+
+    def toggle_like(self, user):
+        if self.likes.filter(id=user.id).exists():
+            self.likes.remove(user)
+            return False
+        self.likes.add(user)
+        return True
 
     def __str__(self):
         return self.title
