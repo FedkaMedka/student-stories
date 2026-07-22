@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate
+from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -44,7 +45,13 @@ def edit_profile(request):
         profile = request.user.profile
         profile.school = school
         if graduation_year:
-            profile.graduation_year = int(graduation_year)
+            try:
+                profile.graduation_year = int(graduation_year)
+            except (TypeError, ValueError):
+                messages.error(request, 'Год выпуска должен быть числом.')
+                return render(request, 'users/edit_profile.html')
+        else:
+            profile.graduation_year = None
         profile.bio = bio
         profile.is_profile_hidden = is_profile_hidden
         profile.save()
