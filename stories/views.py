@@ -24,17 +24,26 @@ def home(request):
     # Фильтрация по университету
     university_id = request.GET.get('university')
     if university_id:
-        stories = stories.filter(university_id=university_id)
+        try:
+            stories = stories.filter(university_id=int(university_id))
+        except (TypeError, ValueError):
+            university_id = ''
 
     # Фильтрация по тегу
     tag_id = request.GET.get('tag')
     if tag_id:
-        stories = stories.filter(tags__id=tag_id)
+        try:
+            stories = stories.filter(tags__id=int(tag_id))
+        except (TypeError, ValueError):
+            tag_id = ''
 
     # Фильтрация по году поступления
     year = request.GET.get('year')
     if year:
-        stories = stories.filter(admission_year=year)
+        try:
+            stories = stories.filter(admission_year=int(year))
+        except (TypeError, ValueError):
+            year = ''
 
     stories = stories[:20]
 
@@ -84,6 +93,8 @@ def add_comment(request, pk):
                 author=request.user,
                 text=text
             )
+        else:
+            messages.error(request, 'Комментарий не может быть пустым.')
     return redirect('story_detail', pk=pk)
 
 
