@@ -1,15 +1,16 @@
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from django.http import JsonResponse
 from .models import Story, University, Tag
 from .forms import StoryForm
+from .selectors import get_published_story
 from comments.models import Comment
 
 
 def home(request):
-    stories = Story.objects.filter(is_published=True).order_by('-created_date')
+    stories = Story.objects.published()
 
     # Фильтрация по поисковому запросу
     query = request.GET.get('q')
@@ -40,7 +41,7 @@ def home(request):
 
     universities = University.objects.all()
     tags = Tag.objects.all()
-    years = Story.objects.filter(is_published=True).values_list('admission_year', flat=True).distinct().order_by(
+    years = Story.objects.published().values_list('admission_year', flat=True).distinct().order_by(
         '-admission_year')
 
     return render(request, 'stories/index.html', {
@@ -56,15 +57,12 @@ def home(request):
 
 
 def story_detail(request, pk):
-    story = get_object_or_404(Story, pk=pk, is_published=True)
+    story = get_published_story(pk)
     story.views += 1
     story.save()
     comments = story.comments.all().order_by('created_date')
 
-    # Проверяем, лайкнул ли пользователь эту историю
-    user_liked = False
-    if request.user.is_authenticated:
-        user_liked = story.likes.filter(id=request.user.id).exists()
+    user_liked = story.is_liked_by(request.user)
 
     return render(request, 'stories/story_detail.html', {
         'story': story,
@@ -75,7 +73,7 @@ def story_detail(request, pk):
 
 @login_required
 def add_comment(request, pk):
-    story = get_object_or_404(Story, pk=pk, is_published=True)
+    story = get_published_story(pk)
     if request.method == 'POST':
         text = request.POST.get('text', '').strip()
         if text:
@@ -107,14 +105,8 @@ def add_story(request):
 
 @login_required
 def like_story(request, pk):
-    story = get_object_or_404(Story, pk=pk, is_published=True)
-
-    if story.likes.filter(id=request.user.id).exists():
-        story.likes.remove(request.user)
-        liked = False
-    else:
-        story.likes.add(request.user)
-        liked = True
+    story = get_published_story(pk)
+    liked = story.toggle_like(request.user)
 
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return JsonResponse({
